@@ -37,6 +37,8 @@ $instancia         = ControlRecursos::singleton_recursos();
 $instancia_usuario = ControlUsuarios::singleton_usuario();
 
 $datos_usuario = $instancia_usuario->mostrarTodosUsuariosInventarioControl();
+$datos_tipo    = $instancia->mostrarTipoPermisoControl();
+$datos_motivo  = $instancia->mostrarMotivosPermisoControl();
 
 $datos = [];
 
@@ -54,13 +56,17 @@ if (isset($_POST['fecha_inicio'])) {
     $fecha_fin = $_POST['fecha_fin'];
 }
 
-//Busqueda filtrado 
+//Busqueda filtrado
 if (isset($_POST['buscar'])) {
     $datos = array(
-        'buscar' => $_POST['buscar'],
-        'usuario' => $_POST['usuario'],
-        'fecha' => $_POST['fecha'],
-        //'id_nivel' => $nivel
+        'buscar'         => $_POST['buscar'],
+        'usuario'        => $_POST['usuario'],
+        'fecha'          => $_POST['fecha'],
+        'fecha_inicio'   => $fecha_inicio,
+        'fecha_fin'      => $fecha_fin,
+        'tipo_permiso'   => $_POST['tipo_permiso'] ?? '',
+        'motivo_permiso' => $_POST['motivo_permiso'] ?? '',
+        'estado'         => $_POST['estado'] ?? '',
     );
 
     $datos_permiso = $instancia->mostrarPermisosLicenciasUsuariosFiltroControl($datos);
@@ -137,7 +143,7 @@ if (!$permisos) {
 
                                     ?>
 
-                                        <option value="<?= $id_user ?>"><?= $nombre_completo ?></option>
+                                        <option value="<?= $id_user ?>" <?= (($_POST['usuario'] ?? '') == $id_user) ? 'selected' : '' ?>><?= $nombre_completo ?></option>
 
                                     <?php
 
@@ -151,7 +157,52 @@ if (!$permisos) {
 
                             <div class="col-lg-4 form-group">
 
-                                <input type="month" name="fecha" class="form-control" data-tooltip="tooltip" title="Fecha" placeholder="2025-05">
+                                <input type="month" name="fecha" class="form-control" data-tooltip="tooltip" title="Mes" placeholder="2025-05" value="<?= $_POST['fecha'] ?? '' ?>">
+
+                            </div>
+
+                            <div class="col-lg-4 form-group">
+
+                                <select name="tipo_permiso" class="form-control" data-tooltip="tooltip" title="Tipo de Permiso">
+
+                                    <option value="">Todos los tipos...</option>
+
+                                    <?php foreach ($datos_tipo as $tipo): ?>
+                                        <option value="<?= $tipo['id'] ?>" <?= (($_POST['tipo_permiso'] ?? '') == $tipo['id']) ? 'selected' : '' ?>><?= $tipo['nombre'] ?></option>
+                                    <?php endforeach; ?>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row mt-2">
+
+                            <div class="col-lg-4 form-group">
+
+                                <select name="motivo_permiso" class="form-control" data-tooltip="tooltip" title="Motivo">
+
+                                    <option value="">Todos los motivos...</option>
+
+                                    <?php foreach ($datos_motivo as $motivo): ?>
+                                        <option value="<?= $motivo['id'] ?>" <?= (($_POST['motivo_permiso'] ?? '') == $motivo['id']) ? 'selected' : '' ?>><?= $motivo['nombre'] ?></option>
+                                    <?php endforeach; ?>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-lg-4 form-group">
+
+                                <select name="estado" class="form-control" data-tooltip="tooltip" title="Estado">
+
+                                    <option value="">Todos los estados...</option>
+                                    <option value="0" <?= (($_POST['estado'] ?? '') === '0') ? 'selected' : '' ?>>Pendiente</option>
+                                    <option value="1" <?= (($_POST['estado'] ?? '') === '1') ? 'selected' : '' ?>>Aprobado</option>
+                                    <option value="2" <?= (($_POST['estado'] ?? '') === '2') ? 'selected' : '' ?>>Rechazado</option>
+
+                                </select>
 
                             </div>
 
@@ -159,7 +210,7 @@ if (!$permisos) {
 
                                 <div class="input-group">
 
-                                    <input type="text" class="form-control filtro" placeholder="Buscar" aria-describedby="basic-addon2" name="buscar" data-tooltip="tooltip" data-trigger="focus" data-placement="top" title="Presione ENTER para buscar">
+                                    <input type="text" class="form-control filtro" placeholder="Buscar" aria-describedby="basic-addon2" name="buscar" data-tooltip="tooltip" data-trigger="focus" data-placement="top" title="Presione ENTER para buscar" value="<?= $_POST['buscar'] ?? '' ?>">
 
                                     <div class="input-group-append">
 
@@ -181,6 +232,24 @@ if (!$permisos) {
 
                         </div>
 
+                        <div class="row mt-2">
+
+                            <div class="col-lg-4 form-group">
+
+                                <label class="small mb-0">Rango de fechas (alternativo al mes)</label>
+                                <input type="date" name="fecha_inicio" class="form-control" data-tooltip="tooltip" title="Desde" value="<?= $fecha_inicio ?>">
+
+                            </div>
+
+                            <div class="col-lg-4 form-group">
+
+                                <label class="small mb-0">&nbsp;</label>
+                                <input type="date" name="fecha_fin" class="form-control" data-tooltip="tooltip" title="Hasta" value="<?= $fecha_fin ?>">
+
+                            </div>
+
+                        </div>
+
                     </form>
 
                     <div class="col-lg-12 form-group mt-2 text-right">
@@ -192,9 +261,15 @@ if (!$permisos) {
                                     'buscar' => $datos['buscar'] ?? null,
                                     'usuario' => $datos['usuario'] ?? null,
                                     'fecha' => $datos['fecha'] ?? null,
-                                    //'nivel' => $nivel,
+                                    'fecha_inicio' => $datos['fecha_inicio'] ?? null,
+                                    'fecha_fin' => $datos['fecha_fin'] ?? null,
+                                    'tipo_permiso' => $datos['tipo_permiso'] ?? null,
+                                    'motivo_permiso' => $datos['motivo_permiso'] ?? null,
+                                    'estado' => $datos['estado'] ?? null,
                                     'perfil' => $perfil_log
-                                ]);
+                                ], function ($v) {
+                                    return $v !== null && $v !== '';
+                                });
                                 $query = http_build_query($params);
                                 ?>
                                 <a href="<?= BASE_URL ?>imprimir/recursos/permisosLicencias?<?= $query ?>"

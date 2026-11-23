@@ -127,10 +127,10 @@ if (isset($_GET['boletin'])) {
     </tr>
 
     <tr>
-        <td style="font-size: 1.2em; text-align:left; font-weight:bold; border-left: 2px solid green; border-right: 2px solid green; border-bottom: 2px solid green; border-top: 0; color: green;">
+        <td style="font-size: 1.2em; text-align:left; font-weight:bold; border-left: 2px solid green; border-right: 2px solid green; border-bottom: 2px solid green; color: green;">
             Nivel: <span style="font-weight:normal;"> ' . $datos_boletin['nom_curso'] . '</span>
         </td>
-        <td style="font-size: 1.2em; text-align:left; font-weight:bold; border-left: 2px solid green; border-right: 2px solid green; border-top: 0; color: green;">
+        <td style="font-size: 1.2em; text-align:left; font-weight:bold; border-left: 2px solid green; border-right: 2px solid green; color: green;">
             Edad: <span style="font-weight:normal;"> ' . $datos_boletin['edad'] . '</span>
         </td>
     </tr>
@@ -243,7 +243,7 @@ if (isset($_GET['boletin'])) {
         <span style="font-weight:bold;">COORDINADORA ACADÉMICA</span>
     </td>
     <td>
-        <br><br><br><br><br><br><br><br><br><br>
+        <br><br>
         ________________________________<br>
         <span style="font-weight:bold;">FIRMA DE LA PROFESORA</span>
     </td>

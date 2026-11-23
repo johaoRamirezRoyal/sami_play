@@ -28,13 +28,17 @@ $instancia = ControlRecursos::singleton_recursos();
 
 $datos_get = array();
 
-if (isset($_GET['usuario']) || isset($_GET['fecha']) || isset($_GET['nivel']) || isset($_GET['buscar']) || isset($_GET['perfil'])) {
+if (isset($_GET['usuario']) || isset($_GET['fecha']) || isset($_GET['fecha_inicio']) || isset($_GET['fecha_fin']) || isset($_GET['buscar']) || isset($_GET['tipo_permiso']) || isset($_GET['motivo_permiso']) || isset($_GET['estado']) || isset($_GET['perfil'])) {
     $datos_get = array(
-        'usuario' => $_GET['usuario'] ?? '',
-        'fecha'   => $_GET['fecha']  ?? '',
-//        'nivel'   => $_GET['nivel']  ?? '',
-        'buscar'  => $_GET['buscar'] ?? '',
-        'perfil'  => $_GET['perfil'] ?? '',
+        'usuario'        => $_GET['usuario']        ?? '',
+        'fecha'          => $_GET['fecha']           ?? '',
+        'fecha_inicio'   => $_GET['fecha_inicio']    ?? '',
+        'fecha_fin'      => $_GET['fecha_fin']       ?? '',
+        'buscar'         => $_GET['buscar']          ?? '',
+        'tipo_permiso'   => $_GET['tipo_permiso']    ?? '',
+        'motivo_permiso' => $_GET['motivo_permiso']  ?? '',
+        'estado'         => $_GET['estado']          ?? '',
+        'perfil'         => $_GET['perfil']          ?? '',
     );
 }
 
@@ -42,13 +46,18 @@ $datos_permiso = $instancia->mostrarListadoPermisosControl();
 
 
 
-//Busqueda filtrado 
+//Busqueda filtrado
 if (isset($datos_get['buscar']) || isset($datos_get['usuario']) || isset($datos_get['fecha'])) {
+    $sinFiltroFecha = empty($datos_get['fecha']) && empty($datos_get['fecha_inicio']) && empty($datos_get['fecha_fin']);
     $datos = array(
-        'buscar' => $datos_get['buscar'],
-        'usuario' => $datos_get['usuario'],
-        'fecha' => ($datos_get['fecha'] == '') ? date("Y-m") : $datos_get['fecha'],
-        'id_nivel' => $datos_get['nivel']
+        'buscar'         => $datos_get['buscar'],
+        'usuario'        => $datos_get['usuario'],
+        'fecha'          => $sinFiltroFecha ? date("Y-m") : $datos_get['fecha'],
+        'fecha_inicio'   => $datos_get['fecha_inicio'],
+        'fecha_fin'      => $datos_get['fecha_fin'],
+        'tipo_permiso'   => $datos_get['tipo_permiso'],
+        'motivo_permiso' => $datos_get['motivo_permiso'],
+        'estado'         => $datos_get['estado'],
     );
     $datos_permiso = $instancia->mostrarPermisosLicenciasUsuariosFiltroControl($datos);
 }

@@ -140,20 +140,36 @@ class ControlRecursos
     }
 
     public function mostrarPermisosLicenciasUsuariosFiltroControl($datos){
-        $usuario = ($datos['usuario'] == '') ? '' : "AND p.id_user = " . $_POST['usuario'];
-        
-        $fechaMes = $_POST['fecha']; // Ej: "2025-08"
-        list($anio, $mes) = explode('-', $fechaMes);
-        $fecha = ($_POST['fecha'] == '') ? '' : "AND YEAR(p.fecha_permiso) = '" . $anio ."'" . " AND MONTH(p.fecha_permiso) = '" . $mes . "'";
+        $usuario = (empty($datos['usuario'])) ? '' : "AND p.id_user = " . (int)$datos['usuario'];
 
-        $datos = array(
-           // 'id_nivel' => $datos['id_nivel'],
-            'buscar' => $_POST['buscar'],
-            'usuario' => $usuario,
-            'fecha' => $fecha,
+        $fecha = '';
+        if (!empty($datos['fecha'])) {
+            list($anio, $mes) = explode('-', $datos['fecha']);
+            $fecha = "AND YEAR(p.fecha_permiso) = '" . $anio . "' AND MONTH(p.fecha_permiso) = '" . $mes . "'";
+        }
+
+        $rango = '';
+        if (!empty($datos['fecha_inicio']) && !empty($datos['fecha_fin'])) {
+            $rango = "AND p.fecha_permiso BETWEEN :fecha_inicio AND :fecha_fin";
+        }
+
+        $tipo   = (!empty($datos['tipo_permiso']))   ? "AND p.tipo_permiso = "   . (int)$datos['tipo_permiso']   : '';
+        $motivo = (!empty($datos['motivo_permiso'])) ? "AND p.motivo_permiso = " . (int)$datos['motivo_permiso'] : '';
+        $estado = (($datos['estado'] ?? '') !== '') ? "AND p.estado = " . (int)$datos['estado'] : '';
+
+        $filtro = array(
+            'buscar'       => $datos['buscar'] ?? '',
+            'usuario'      => $usuario,
+            'fecha'        => $fecha,
+            'rango'        => $rango,
+            'fecha_inicio' => $datos['fecha_inicio'] ?? null,
+            'fecha_fin'    => $datos['fecha_fin'] ?? null,
+            'tipo'         => $tipo,
+            'motivo'       => $motivo,
+            'estado'       => $estado,
         );
 
-        $mostrar = ModeloRecursos::mostrarPermisosLicenciasUsuariosFiltroModel($datos);
+        $mostrar = ModeloRecursos::mostrarPermisosLicenciasUsuariosFiltroModel($filtro);
         return $mostrar;
     }
 

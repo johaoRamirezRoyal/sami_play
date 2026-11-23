@@ -1469,7 +1469,6 @@ class ModeloRecursos extends conexion
     }
 
     public static function mostrarPermisosLicenciasUsuariosFiltroModel($datos){
-        $tabla = 'permiso';
         $cnx = conexion::singleton_conexion();
         $cmdsql = "SELECT
                     p.*,
@@ -1483,12 +1482,22 @@ class ModeloRecursos extends conexion
                     LEFT JOIN usuarios u ON u.id_user = p.id_user
                     LEFT JOIN permiso_tipo pt ON pt.id = p.tipo_permiso
                     LEFT JOIN permiso_motivo pm ON pm.id = p.motivo_permiso
-                    WHERE CONCAT(u.nombre, ' ', u.apellido, ' ', u.documento, ' ', u.correo) LIKE '%" . $_POST['buscar'] . "%'
+                    WHERE CONCAT(u.nombre, ' ', u.apellido, ' ', u.documento, ' ', u.correo) LIKE :buscar
                     " . $datos['usuario'] . "
                     " . $datos['fecha'] . "
+                    " . $datos['rango'] . "
+                    " . $datos['tipo'] . "
+                    " . $datos['motivo'] . "
+                    " . $datos['estado'] . "
                     ORDER BY p.fecha_permiso DESC;";
             try{
                 $preparado = $cnx->preparar($cmdsql);
+                $buscarLike = '%' . ($datos['buscar'] ?? '') . '%';
+                $preparado->bindParam(':buscar', $buscarLike);
+                if (!empty($datos['rango'])) {
+                    $preparado->bindParam(':fecha_inicio', $datos['fecha_inicio']);
+                    $preparado->bindParam(':fecha_fin', $datos['fecha_fin']);
+                }
                 if($preparado->execute()){
                     return $preparado->fetchAll();
                 }else{
